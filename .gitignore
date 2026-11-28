@@ -3,3 +3,8 @@
 __pycache__/
 env/*
 nerd_fonts.log
+.pytest_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/

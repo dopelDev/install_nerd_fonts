@@ -136,9 +136,7 @@ class NerdFontsCli:
         print()
         print(format_font_preview(fonts, selected=True))
 
-        if not yes and not confirm(
-            f"Download all {len(fonts)} matched fonts to {destination}?"
-        ):
+        if not yes and not confirm(f"Download all {len(fonts)} matched fonts to {destination}?"):
             print("Download cancelled.")
             return
 
@@ -217,17 +215,11 @@ class NerdFontsCli:
                     print_section(f"Details for: {query}")
                     print(find_font_details(fonts, query=query))
             elif choice == "3":
-                current_include = input(
-                    "Include text, comma-separated. Empty means all: "
-                ).strip()
+                current_include = input("Include text, comma-separated. Empty means all: ").strip()
             elif choice == "4":
-                current_exclude = input(
-                    "Exclude text, comma-separated. Empty means none: "
-                ).strip()
+                current_exclude = input("Exclude text, comma-separated. Empty means none: ").strip()
             elif choice == "5":
-                value = input(
-                    f"Destination directory [{current_destination}]: "
-                ).strip()
+                value = input(f"Destination directory [{current_destination}]: ").strip()
                 if value:
                     current_destination = value
             elif choice == "6":
@@ -239,9 +231,7 @@ class NerdFontsCli:
                     continue
                 print_section("Download Preview")
                 print(format_font_preview(selected, selected=True))
-                if confirm(
-                    f"Download {len(selected)} fonts to {current_destination}?"
-                ):
+                if confirm(f"Download {len(selected)} fonts to {current_destination}?"):
                     paths = download_fonts(
                         selected,
                         destination=current_destination,

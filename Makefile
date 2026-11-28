@@ -8,7 +8,7 @@ DESTINATION ?= fonts
 INCLUDE ?=
 EXCLUDE ?=
 
-.PHONY: help venv install install-dev list show menu download download-all tui test clean clean-downloads
+.PHONY: help venv install install-dev list show menu download download-all tui test coverage lint format ci clean clean-downloads
 
 help:
 	@echo "Targets:"
@@ -22,7 +22,11 @@ help:
 	@echo "  make download-all [EXCLUDE=Propo] [DESTINATION=fonts]"
 	@echo "  make tui              Open the Textual menu"
 	@echo "  make test             Run pytest"
-	@echo "  make clean            Remove Python caches"
+	@echo "  make coverage         Run pytest with coverage (fails under 80%)"
+	@echo "  make lint             Run ruff check and ruff format --check"
+	@echo "  make format           Apply ruff formatting and safe fixes"
+	@echo "  make ci               Run the same checks as the Gitea workflow"
+	@echo "  make clean            Remove Python, test and lint caches"
 	@echo "  make clean-downloads  Remove downloaded zip files"
 
 venv:
@@ -68,9 +72,24 @@ tui: install
 test: install-dev
 	$(PY) -m pytest
 
+coverage: install-dev
+	$(PY) -m pytest --cov --cov-report=term-missing
+
+lint: install-dev
+	$(PY) -m ruff check .
+	$(PY) -m ruff format --check .
+
+format: install-dev
+	$(PY) -m ruff format .
+	$(PY) -m ruff check --fix .
+
+ci: lint coverage
+
 clean:
 	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
 	find . -type d -name ".pytest_cache" -prune -exec rm -rf {} +
+	find . -type d -name ".ruff_cache" -prune -exec rm -rf {} +
+	rm -rf htmlcov .coverage .coverage.*
 
 clean-downloads:
 	find . -maxdepth 2 -type f -name "*.zip" -delete

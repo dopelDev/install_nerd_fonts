@@ -46,10 +46,11 @@ Download matching fonts:
 $ make download INCLUDE=Fira DESTINATION=fonts
 ```
 
-Run tests:
+Run the tests and the CI checks (see [Development](#development)):
 
 ```bash
 $ make test
+$ make ci
 ```
 
 Clean local generated files:
@@ -110,3 +111,31 @@ Unzip downloaded fonts:
 ```bash
 $ ls fonts/*.zip | xargs -I _ sudo unzip _ -d <directory>
 ```
+
+## Development
+
+`make install-dev` installs the runtime and development dependencies
+(`requirements.txt` and `requirements-dev.txt`) into `.venv`. Then:
+
+```bash
+$ make test       # pytest; tests marked "network" are skipped
+$ make coverage   # pytest with coverage, fails under 80%
+$ make lint       # ruff check + ruff format --check
+$ make format     # apply ruff formatting and safe fixes
+$ make ci         # lint + coverage: the same checks as the Gitea workflow
+```
+
+The test suite never touches the network: every HTTP request goes through a mock, and a
+request to an unregistered URL makes the test fail. The only exception is an opt-in smoke
+test that makes one request to the real download page:
+
+```bash
+$ .venv/bin/python -m pytest -m network
+```
+
+### Continuous integration (Gitea Actions)
+
+`.gitea/workflows/tests.yml` runs on every push and pull request, on runners labelled
+`ubuntu-latest`. Python 3.13 runs ruff; Python 3.11, 3.13 and 3.15 run pytest with
+coverage. Gitea runs the workflow once Actions is enabled for the repository
+(Settings > "Enable Repository Actions"). GitHub ignores the `.gitea/` directory.

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Nerd Fonts downloads (test fixture)</title>
+  <link rel="stylesheet" href="/assets/css/main.css">
+</head>
+<body>
+  <!-- Synthetic page for the tests. It only mimics the kinds of links the parser must handle. -->
+  <nav>
+    <a href="/">Home</a>
+    <a href="#downloads">Downloads</a>
+    <a href="https://github.com/ryanoasis/nerd-fonts">GitHub</a>
+  </nav>
+  <main id="downloads">
+    <div class="nerd-font">
+      <span>FiraCode Nerd Font</span>
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/FiraCode.zip">Download</a>
+      <a href="https://www.programmingfonts.org/#firacode">Preview</a>
+    </div>
+    <div class="nerd-font">
+      <span>FiraMono Nerd Font</span>
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/FiraMono.zip">Download</a>
+    </div>
+    <div class="nerd-font">
+      <span>Hack Nerd Font</span>
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Hack.zip">Download</a>
+      <!-- Same URL twice: it must be listed once. -->
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Hack.zip">Mirror</a>
+    </div>
+    <div class="nerd-font">
+      <span>JetBrains Mono Nerd Font</span>
+      <!-- Relative link: resolved against the page URL. -->
+      <a href="/releases/JetBrainsMono.zip">Download</a>
+    </div>
+    <div class="nerd-font">
+      <span>Meslo Nerd Font</span>
+      <!-- Upper-case extension and a query string. -->
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Meslo.ZIP?raw=true">Download</a>
+    </div>
+    <div class="nerd-font">
+      <span>Symbols Only</span>
+      <!-- Percent-encoded file name. -->
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/Nerd%20Font%20Symbols.zip">Download</a>
+    </div>
+    <div class="nerd-font">
+      <span>Ubuntu Mono Propo</span>
+      <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/UbuntuMonoPropo.zip">Download</a>
+    </div>
+    <a href="https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0/FontPatcher.tar.xz">Font patcher</a>
+    <a>Anchor without href</a>
+  </main>
+</body>
+</html>
