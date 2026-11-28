@@ -16,14 +16,34 @@ from nerd_fonts.ui import Ui, human_size, plural
 FONT = FontDownload(name="Hack", url="https://example.com/Hack.zip", filename="Hack.zip")
 
 
-def make_ui(plain: bool = False):
+def make_ui(plain: bool = False, width: int = 100):
     out, err = io.StringIO(), io.StringIO()
 
     def console(file):
-        return Console(file=file, force_terminal=True, color_system=None, width=100)
+        return Console(file=file, force_terminal=True, color_system=None, width=width)
 
     ui = Ui(plain=plain, console=console(out), error_console=console(err))
     return ui, (lambda: clean(out.getvalue())), (lambda: clean(err.getvalue()))
+
+
+def test_long_urls_stay_on_one_line_in_the_table():
+    url = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.zip"
+    font = FontDownload(name="JetBrainsMono", url=url, filename="JetBrainsMono.zip")
+    ui, out, _ = make_ui(width=70)
+
+    ui.font_table([font])
+
+    rows = [line for line in out().splitlines() if "JetBrainsMono.zip" in line]
+    assert len(rows) == 1
+    assert "https://github.com/" in rows[0]
+    assert rows[0].rstrip().endswith("…")
+    assert url not in out()
+
+
+def test_short_urls_are_shown_in_full():
+    ui, out, _ = make_ui(width=120)
+    ui.font_table([FONT])
+    assert FONT.url in out()
 
 
 @pytest.mark.parametrize(

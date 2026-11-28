@@ -208,12 +208,19 @@ class Ui:
                 if show_url:
                     self.line(f"     url:  {font.url}")
             return
-        table = Table(box=box.SIMPLE_HEAVY, header_style="bold cyan")
-        table.add_column("#", justify="right", style="dim", no_wrap=True)
-        table.add_column("Name", style="bold", overflow="fold")
-        table.add_column("File", style="green", overflow="fold")
         if show_url:
-            table.add_column("URL", style="blue", overflow="fold")
+            # One line per font: the URL column takes the width left by the other columns
+            # and long URLs end in "…" (show, --format=json and --plain print them in full).
+            table = Table(box=box.SIMPLE_HEAVY, header_style="bold cyan", expand=True)
+            table.add_column("#", justify="right", style="dim", no_wrap=True)
+            table.add_column("Name", style="bold", no_wrap=True, overflow="ellipsis")
+            table.add_column("File", style="green", no_wrap=True, overflow="ellipsis")
+            table.add_column("URL", style="blue", no_wrap=True, overflow="ellipsis", ratio=1)
+        else:
+            table = Table(box=box.SIMPLE_HEAVY, header_style="bold cyan")
+            table.add_column("#", justify="right", style="dim", no_wrap=True)
+            table.add_column("Name", style="bold", overflow="fold")
+            table.add_column("File", style="green", overflow="fold")
         for index, font in enumerate(fonts, start=1):
             cells = [Text(str(index)), Text(font.name), Text(font.filename)]
             if show_url:
