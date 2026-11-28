@@ -310,6 +310,13 @@ It makes one request for the download page and downloads one small font (about 4
 temporary folder. `.venv/bin/python scripts/screenshots.py --help` lists the options, such as
 `--offline` (no network) and rendering only some images.
 
+### Releasing
+
+[docs/RELEASING.md](docs/RELEASING.md) lists the steps: everything up to pushing the tag
+happens with git, and the release pages on Gitea and GitHub are published by hand, so no API
+token is needed. `make release-notes V=X.Y.Z` prints the notes of a version from
+[CHANGELOG.md](CHANGELOG.md).
+
 ### Continuous integration (Gitea Actions)
 
 `.gitea/workflows/tests.yml` runs on every push and pull request, on runners labelled

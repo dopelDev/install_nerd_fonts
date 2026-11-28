@@ -8,13 +8,15 @@ DESTINATION ?= fonts
 INCLUDE ?=
 EXCLUDE ?=
 
-# Installs run again only when a requirements file or pyproject.toml changes.
+# Installs run again only when a requirements file, pyproject.toml or the version changes
+# (the version is stored in the installed metadata).
 INSTALL_STAMP := $(VENV)/.install.stamp
 DEV_STAMP := $(VENV)/.install-dev.stamp
 DOCS_STAMP := $(VENV)/.install-docs.stamp
 CHROMIUM ?=
+V ?=
 
-.PHONY: help venv install install-dev list show menu download download-all tui version test coverage lint format ci screenshots clean clean-downloads
+.PHONY: help venv install install-dev list show menu download download-all tui version test coverage lint format ci screenshots release-notes clean clean-downloads
 
 help:
 	@echo "Targets:"
@@ -34,6 +36,7 @@ help:
 	@echo "  make format           Apply ruff formatting and safe fixes"
 	@echo "  make ci               Run the same checks as the Gitea workflow"
 	@echo "  make screenshots [CHROMIUM=/usr/bin/chromium]  Regenerate docs/images"
+	@echo "  make release-notes V=0.3.0  Print the CHANGELOG notes of a version"
 	@echo "  make clean            Remove Python, test and lint caches"
 	@echo "  make clean-downloads  Remove downloaded zip files"
 
@@ -43,7 +46,7 @@ $(PY):
 
 venv: $(PY)
 
-$(INSTALL_STAMP): $(PY) requirements.txt pyproject.toml
+$(INSTALL_STAMP): $(PY) requirements.txt pyproject.toml src/nerd_fonts/_version.py
 	$(PIP) install -r requirements.txt
 	$(PIP) install --no-deps -e .
 	@touch $@
@@ -104,6 +107,13 @@ format: install-dev
 	$(PY) -m ruff check --fix .
 
 ci: lint coverage
+
+release-notes:
+	@if [ -z "$(V)" ]; then \
+		echo "Usage: make release-notes V=0.3.0" >&2; \
+		exit 1; \
+	fi
+	@$(PYTHON) scripts/release_notes.py "$(V)"
 
 screenshots: $(DOCS_STAMP)
 	$(PY) scripts/screenshots.py $(if $(CHROMIUM),--chromium "$(CHROMIUM)")
