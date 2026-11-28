@@ -10,7 +10,7 @@ from textual.containers import Horizontal, Vertical
 from textual.widgets import Button, Footer, Header, Input, Label, SelectionList, Static
 from textual.widgets.selection_list import Selection
 
-from nerd_fonts import (
+from .core import (
     DEFAULT_DESTINATION,
     FontDownload,
     download_fonts,

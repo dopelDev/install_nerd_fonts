@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 from textual.widgets import Input, SelectionList, Static
 
-import nerd_fonts_tui
-from nerd_fonts_tui import NerdFontsTui, format_font_label, run_tui
+from nerd_fonts import tui
+from nerd_fonts.tui import NerdFontsTui, format_font_label, run_tui
 
 SIZE = (140, 45)
 
@@ -30,8 +30,8 @@ def tui_env(monkeypatch, sample_fonts):
         state["downloads"].append(([font.name for font in fonts], destination, overwrite))
         return [Path(destination) / font.filename for font in fonts]
 
-    monkeypatch.setattr(nerd_fonts_tui, "get_font_downloads", fake_get_font_downloads)
-    monkeypatch.setattr(nerd_fonts_tui, "download_fonts", fake_download_fonts)
+    monkeypatch.setattr(tui, "get_font_downloads", fake_get_font_downloads)
+    monkeypatch.setattr(tui, "download_fonts", fake_download_fonts)
     return state
 
 

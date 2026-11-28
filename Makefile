@@ -3,7 +3,7 @@ VENV ?= .venv
 BIN := $(VENV)/bin
 PIP := $(BIN)/pip
 PY := $(BIN)/python
-APP := install_nerd_fonts.py
+APP := -m nerd_fonts
 DESTINATION ?= fonts
 INCLUDE ?=
 EXCLUDE ?=
@@ -35,6 +35,7 @@ venv:
 
 install: venv
 	$(PIP) install -r requirements.txt
+	$(PIP) install --no-deps -e .
 
 install-dev: install
 	@if [ -f requirements-dev.txt ]; then \

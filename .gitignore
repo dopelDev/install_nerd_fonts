@@ -8,3 +8,6 @@ nerd_fonts.log
 .coverage
 .coverage.*
 htmlcov/
+*.egg-info/
+build/
+dist/

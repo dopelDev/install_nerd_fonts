@@ -1,4 +1,4 @@
-"""Tests for the Fire command line interface in install_nerd_fonts.py."""
+"""Tests for the Fire command line interface (nerd_fonts.cli)."""
 
 from __future__ import annotations
 
@@ -7,9 +7,8 @@ from pathlib import Path
 import fire
 import pytest
 
-import install_nerd_fonts
-import nerd_fonts_tui
-from install_nerd_fonts import NerdFontsCli, confirm
+from nerd_fonts import cli, tui
+from nerd_fonts.cli import NerdFontsCli, confirm
 
 
 @pytest.fixture
@@ -28,14 +27,14 @@ def cli_env(monkeypatch, sample_fonts):
     def fake_run_tui(**kwargs):
         state["tui"].append(kwargs)
 
-    monkeypatch.setattr(install_nerd_fonts, "get_font_downloads", fake_get_font_downloads)
-    monkeypatch.setattr(install_nerd_fonts, "download_fonts", fake_download_fonts)
-    monkeypatch.setattr(nerd_fonts_tui, "run_tui", fake_run_tui)
+    monkeypatch.setattr(cli, "get_font_downloads", fake_get_font_downloads)
+    monkeypatch.setattr(cli, "download_fonts", fake_download_fonts)
+    monkeypatch.setattr(tui, "run_tui", fake_run_tui)
     return state
 
 
 def run_cli(*argv: str):
-    return fire.Fire(NerdFontsCli, command=list(argv), name="install_nerd_fonts")
+    return fire.Fire(NerdFontsCli, command=list(argv), name="nerd-fonts")
 
 
 def answer(monkeypatch, *replies: str) -> None:

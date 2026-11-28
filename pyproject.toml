@@ -1,10 +1,35 @@
-# Tool configuration for tests, coverage and linting.
-# Package metadata ([project]) is added when the code moves to src/nerd_fonts.
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "install-nerd-fonts"
+dynamic = ["version"]
+description = "Browse, filter and download Nerd Fonts from the command line or a terminal UI."
+readme = "README.md"
+requires-python = ">=3.11"
+# Exact, audited versions live in requirements.txt; these are the supported ranges.
+dependencies = [
+    "beautifulsoup4>=4.12",
+    "fire>=0.7",
+    "requests>=2.32.4",
+    "rich>=13.7",
+    "textual>=0.89,<1",
+]
+
+[project.scripts]
+nerd-fonts = "nerd_fonts.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "nerd_fonts.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
 testpaths = ["tests"]
-pythonpath = ["."]
+pythonpath = ["src"]
 addopts = "-ra --strict-markers --strict-config -m 'not network'"
 markers = [
     "network: talks to the real nerdfonts.com; deselected by default, run with: pytest -m network",
@@ -15,7 +40,7 @@ asyncio_default_fixture_loop_scope = "function"
 
 [tool.coverage.run]
 branch = true
-source = ["install_nerd_fonts", "nerd_fonts", "nerd_fonts_tui"]
+source = ["nerd_fonts"]
 
 [tool.coverage.report]
 fail_under = 80
