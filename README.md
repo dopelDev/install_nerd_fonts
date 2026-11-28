@@ -314,8 +314,7 @@ temporary folder. `.venv/bin/python scripts/screenshots.py --help` lists the opt
 ### Releasing
 
 Releases are tagged with git and published by hand on Gitea and GitHub, so no API token is
-needed. `make release-notes V=X.Y.Z` prints the notes of a version from
-[CHANGELOG.md](CHANGELOG.md).
+needed. [CHANGELOG.md](CHANGELOG.md) keeps the notes of every version.
 
 ### Continuous integration (Gitea Actions)
 
