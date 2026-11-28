@@ -15,9 +15,9 @@ PROJECT FIELDS:
 - primary_language: auto (most common source language)
 - runtime: auto (build, container, and version files)
 - package_manager: auto (manifests and lockfiles)
-- test_command: auto (Makefile, package scripts, CI config)
-- lint_or_format_command: auto (same sources as test_command)
-- ci_path: auto (.github/workflows/, .gitea/workflows/, .gitlab-ci.yml, or similar)
+- test_command: make test (python -m pytest; `make coverage` adds the 80% coverage gate that CI uses)
+- lint_or_format_command: make lint (ruff check + ruff format --check); make format applies the fixes
+- ci_path: .gitea/workflows/tests.yml (Gitea Actions)
 
 PURPOSE:
 - what the repo does: auto (summary of the README, labeled as such)
