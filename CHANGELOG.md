@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-11-28
+
+### Added
+
+- `docs/RELEASING.md`: how to prepare a release with git alone and publish it by hand on
+  Gitea and GitHub, so no API token is needed.
+- `make release-notes V=X.Y.Z` (`scripts/release_notes.py`) prints the notes of a version
+  from this file, ready to paste into a release page.
+
+### Changed
+
+- The default destination of `download`, `download-all`, `menu` and `tui` is now the `fonts`
+  folder instead of the current directory. Pass `--destination=.` to keep the old behaviour.
+- `list` shows each font on one line: in the table, long URLs end in "…". `show`,
+  `--format=json` and `--plain` still print them in full.
+- `make install` reinstalls the package when the version changes, so the installed metadata
+  matches the code.
+
 ## [0.2.0] - 2026-11-28
 
 First release of the rebuilt tool: an installable `nerd-fonts` command with a Fire CLI drawn
@@ -58,4 +76,5 @@ by Rich, an interactive menu and a Textual interface.
 - requests, urllib3 and certifi were updated: the old pins had 36 OSV advisory entries in
   total. The pinned dependencies had no known advisories on 2026-11-28.
 
+[0.3.0]: https://github.com/dopelDev/install_nerd_fonts/releases/tag/v0.3.0
 [0.2.0]: https://github.com/dopelDev/install_nerd_fonts/releases/tag/v0.2.0
