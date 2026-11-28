@@ -11,8 +11,10 @@ EXCLUDE ?=
 # Installs run again only when a requirements file or pyproject.toml changes.
 INSTALL_STAMP := $(VENV)/.install.stamp
 DEV_STAMP := $(VENV)/.install-dev.stamp
+DOCS_STAMP := $(VENV)/.install-docs.stamp
+CHROMIUM ?=
 
-.PHONY: help venv install install-dev list show menu download download-all tui version test coverage lint format ci clean clean-downloads
+.PHONY: help venv install install-dev list show menu download download-all tui version test coverage lint format ci screenshots clean clean-downloads
 
 help:
 	@echo "Targets:"
@@ -31,6 +33,7 @@ help:
 	@echo "  make lint             Run ruff check and ruff format --check"
 	@echo "  make format           Apply ruff formatting and safe fixes"
 	@echo "  make ci               Run the same checks as the Gitea workflow"
+	@echo "  make screenshots [CHROMIUM=/usr/bin/chromium]  Regenerate docs/images"
 	@echo "  make clean            Remove Python, test and lint caches"
 	@echo "  make clean-downloads  Remove downloaded zip files"
 
@@ -47,6 +50,10 @@ $(INSTALL_STAMP): $(PY) requirements.txt pyproject.toml
 
 $(DEV_STAMP): $(INSTALL_STAMP) requirements-dev.txt
 	$(PIP) install -r requirements-dev.txt
+	@touch $@
+
+$(DOCS_STAMP): $(INSTALL_STAMP) requirements-docs.txt
+	$(PIP) install -r requirements-docs.txt
 	@touch $@
 
 install: $(INSTALL_STAMP)
@@ -97,6 +104,9 @@ format: install-dev
 	$(PY) -m ruff check --fix .
 
 ci: lint coverage
+
+screenshots: $(DOCS_STAMP)
+	$(PY) scripts/screenshots.py $(if $(CHROMIUM),--chromium "$(CHROMIUM)")
 
 clean:
 	find . -path ./$(VENV) -prune -o -type d -name "__pycache__" -prune -exec rm -rf {} +

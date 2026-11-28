@@ -1,0 +1,4 @@
+# Tools for scripts/screenshots.py, which regenerates the README images.
+# Not needed to run or test the CLI. Playwright also needs a Chromium:
+#   python -m playwright install chromium   (or: make screenshots CHROMIUM=/usr/bin/chromium)
+playwright==1.65.2
