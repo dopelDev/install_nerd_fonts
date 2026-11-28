@@ -13,8 +13,8 @@ dependencies = [
     "beautifulsoup4>=4.12",
     "fire>=0.7",
     "requests>=2.32.4",
-    "rich>=13.7",
-    "textual>=0.89,<1",
+    "rich>=14.2",
+    "textual>=8.2,<9",
 ]
 
 [project.scripts]

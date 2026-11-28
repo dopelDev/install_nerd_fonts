@@ -135,8 +135,20 @@ include and exclude filters, destination, overwrite, download, refresh, open the
 Errors are shown without closing the menu, and Ctrl+D leaves it.
 
 `nerd-fonts tui` opens the Textual interface: include/exclude filters, an editable
-destination, a checklist of fonts, a preview of the selection and the download status.
-Keys: `a` select all, `c` clear, `i` invert, `d` download, `r` refresh, `q` quit.
+destination, an overwrite switch, a checklist of fonts, a preview of the selection, a
+confirmation before downloading, a progress bar and notifications. The selection is kept
+when the filters change or the list is refreshed; All, Clear and Invert act on the visible
+fonts.
+
+| Key | Action |
+| --- | --- |
+| `a` / `c` / `i` | Select all visible / clear / invert |
+| `space` | Tick or untick the highlighted font |
+| `o` | Overwrite on or off |
+| `d` | Download the ticked fonts (asks first: `y` downloads, `n` or `Esc` cancels) |
+| `r` | Read the download page again |
+| `/` | Go to the include filter; `Esc` goes back to the list |
+| `q` | Quit |
 
 ## Use with Make
 
