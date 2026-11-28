@@ -1,4 +1,5 @@
 *.zip
+*.zip.part
 .venv/
 __pycache__/
 env/*

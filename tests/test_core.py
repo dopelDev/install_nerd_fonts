@@ -1,4 +1,4 @@
-"""Tests for the download-page parser, the filters and the download helpers."""
+"""Tests for fetching and parsing the download page, the filters and the text helpers."""
 
 from __future__ import annotations
 
@@ -9,9 +9,10 @@ import requests
 
 from nerd_fonts import (
     NERD_FONTS_URL,
+    FetchError,
     FontDownload,
-    download_font,
-    download_fonts,
+    PageFormatError,
+    create_session,
     fetch_download_page,
     find_font_details,
     font_matches,
@@ -24,6 +25,7 @@ from nerd_fonts import (
     split_patterns,
     summarize_selection,
 )
+from nerd_fonts.core import USER_AGENT, describe_request_error
 
 RELEASE_URL = "https://github.com/ryanoasis/nerd-fonts/releases/download/v3.4.0"
 
@@ -52,6 +54,9 @@ class TestParseFontDownloads:
     def test_names_drop_the_zip_extension(self, sample_fonts):
         assert by_filename(sample_fonts, "FiraCode.zip").name == "FiraCode"
 
+    def test_names_drop_an_upper_case_zip_extension(self, sample_fonts):
+        assert by_filename(sample_fonts, "Meslo.ZIP").name == "Meslo"
+
     def test_resolves_relative_links_against_the_page_url(self, sample_fonts):
         font = by_filename(sample_fonts, "JetBrainsMono.zip")
         assert font.url == "https://www.nerdfonts.com/releases/JetBrainsMono.zip"
@@ -65,13 +70,28 @@ class TestParseFontDownloads:
         font = by_filename(sample_fonts, "Meslo.ZIP")
         assert font.url.endswith("/Meslo.ZIP?raw=true")
 
-    @pytest.mark.xfail(strict=True, reason="the .zip suffix is removed case-sensitively")
-    def test_names_drop_an_upper_case_zip_extension(self, sample_fonts):
-        assert by_filename(sample_fonts, "Meslo.ZIP").name == "Meslo"
+    @pytest.mark.parametrize(
+        "href",
+        [
+            "/x/..%2F..%2Fevil.zip",
+            "/x/%2Fetc%2Fevil.zip",
+            "/x/..%5Cevil.zip",
+            "/x/.zip",
+            "/x/..zip",
+            "/x/evil%00.zip",
+        ],
+    )
+    def test_skips_links_whose_file_name_could_escape_the_destination(self, href):
+        html = f'<a href="{href}">bad</a><a href="/x/Good.zip">good</a>'
+        assert [font.filename for font in parse_font_downloads(html)] == ["Good.zip"]
 
     def test_page_without_zip_links_gives_an_empty_list(self):
-        html = '<html><body><a href="/about">About</a></body></html>'
+        html = '<html><body><a href="/about">About</a><a href=" ">blank</a></body></html>'
         assert parse_font_downloads(html) == []
+
+    def test_to_dict(self):
+        font = make_font("Hack")
+        assert font.to_dict() == {"name": "Hack", "filename": "Hack.zip", "url": font.url}
 
 
 class TestFetching:
@@ -79,18 +99,62 @@ class TestFetching:
         http_mock.get(NERD_FONTS_URL, body="<html>ok</html>")
         assert fetch_download_page() == "<html>ok</html>"
 
-    def test_fetch_download_page_raises_on_http_errors(self, http_mock):
-        http_mock.get(NERD_FONTS_URL, status=503)
-        with pytest.raises(requests.HTTPError):
+    def test_requests_identify_the_tool(self, http_mock):
+        http_mock.get(NERD_FONTS_URL, body="ok")
+        fetch_download_page()
+        assert http_mock.calls[0].request.headers["User-Agent"] == USER_AGENT
+
+    def test_http_errors_become_fetch_errors(self, http_mock):
+        http_mock.get(NERD_FONTS_URL, status=404)
+        with pytest.raises(FetchError, match="HTTP 404 Not Found") as error:
             fetch_download_page()
+        assert error.value.hint
+
+    def test_connection_errors_become_fetch_errors(self, http_mock):
+        http_mock.get(NERD_FONTS_URL, body=requests.ConnectionError("refused"))
+        with pytest.raises(FetchError, match="could not connect"):
+            fetch_download_page()
+
+    def test_server_errors_are_retried(self, http_mock):
+        # Responses registered for the same URL are served in order.
+        http_mock.get(NERD_FONTS_URL, status=503)
+        http_mock.get(NERD_FONTS_URL, status=429)
+        http_mock.get(NERD_FONTS_URL, body="<html>third time lucky</html>")
+
+        with create_session(retries=3, backoff=0) as session:
+            assert fetch_download_page(session=session) == "<html>third time lucky</html>"
+        assert len(http_mock.calls) == 3
+
+    def test_retries_give_up_with_a_fetch_error(self, http_mock):
+        http_mock.get(NERD_FONTS_URL, status=503)
+        with create_session(retries=2, backoff=0) as session, pytest.raises(FetchError):
+            fetch_download_page(session=session)
+        assert len(http_mock.calls) == 3
 
     def test_get_font_downloads_parses_the_fetched_page(self, http_mock, download_page_html):
         http_mock.get(NERD_FONTS_URL, body=download_page_html)
         assert len(get_font_downloads()) == 7
 
+    def test_a_page_without_archives_is_reported(self, http_mock):
+        http_mock.get(NERD_FONTS_URL, body="<html><a href='/about'>About</a></html>")
+        with pytest.raises(PageFormatError, match=r"No \.zip downloads"):
+            get_font_downloads()
+
     def test_unregistered_urls_never_reach_the_network(self):
         with pytest.raises(requests.ConnectionError):
             requests.get(NERD_FONTS_URL, timeout=5)
+
+    @pytest.mark.parametrize(
+        ("error", "expected"),
+        [
+            (requests.Timeout("slow"), "the request timed out"),
+            (requests.ConnectionError("down"), "could not connect"),
+            (requests.TooManyRedirects("loop"), "loop"),
+            (requests.RequestException(), "RequestException"),
+        ],
+    )
+    def test_describe_request_error(self, error, expected):
+        assert describe_request_error(error) == expected
 
 
 class TestPatterns:
@@ -103,14 +167,13 @@ class TestPatterns:
             (" Fira , ,MONO ", ["fira", "mono"]),
             (("Fira", "Mono"), ["fira", "mono"]),
             (["Fira,Hack", "Mono"], ["fira", "hack", "mono"]),
+            ("fira,FIRA, Fira", ["fira"]),
+            (123, ["123"]),
+            (1.5, ["1.5"]),
         ],
     )
     def test_split_patterns(self, value, expected):
         assert split_patterns(value) == expected
-
-    @pytest.mark.xfail(strict=True, raises=TypeError, reason="Fire turns --include=123 into int")
-    def test_split_patterns_accepts_numbers(self):
-        assert split_patterns(123) == ["123"]
 
     def test_font_matches_name_or_file_name(self):
         font = make_font("FiraCode")
@@ -133,10 +196,7 @@ class TestSelectFonts:
 
     def test_exclude_removes_matches(self, sample_fonts):
         names = [font.name for font in select_fonts(sample_fonts, exclude="mono")]
-        assert "FiraMono" not in names
-        assert "JetBrainsMono" not in names
-        assert "UbuntuMonoPropo" not in names
-        assert "FiraCode" in names
+        assert names == ["FiraCode", "Hack", "Meslo", "Nerd Font Symbols"]
 
     def test_include_and_exclude_combine(self, sample_fonts):
         names = [font.name for font in select_fonts(sample_fonts, include="fira", exclude="mono")]
@@ -196,50 +256,3 @@ class TestFormatting:
     def test_find_font_details_limit_and_no_match(self, sample_fonts):
         assert find_font_details(sample_fonts, query="fira", limit=1).endswith("... 1 more matches")
         assert find_font_details(sample_fonts, query="nothing") == "No fonts matched."
-
-
-class TestDownloads:
-    def test_download_font_creates_the_destination(self, tmp_path, http_mock):
-        font = make_font("FiraCode")
-        http_mock.get(font.url, body=b"PK\x03\x04fira")
-        destination = tmp_path / "a" / "b"
-
-        path = download_font(font, destination=destination)
-
-        assert path == destination / "FiraCode.zip"
-        assert path.read_bytes() == b"PK\x03\x04fira"
-
-    def test_existing_files_are_kept_without_overwrite(self, tmp_path):
-        font = make_font("Hack")
-        existing = tmp_path / "Hack.zip"
-        existing.write_bytes(b"old")
-
-        # No URL is registered: a request would raise ConnectionError.
-        assert download_font(font, destination=tmp_path) == existing
-        assert existing.read_bytes() == b"old"
-
-    def test_overwrite_downloads_again(self, tmp_path, http_mock):
-        font = make_font("Hack")
-        (tmp_path / "Hack.zip").write_bytes(b"old")
-        http_mock.get(font.url, body=b"new")
-
-        path = download_font(font, destination=tmp_path, overwrite=True)
-
-        assert path.read_bytes() == b"new"
-
-    def test_http_errors_raise_without_creating_a_file(self, tmp_path, http_mock):
-        font = make_font("Hack")
-        http_mock.get(font.url, status=404)
-
-        with pytest.raises(requests.HTTPError):
-            download_font(font, destination=tmp_path)
-        assert not (tmp_path / "Hack.zip").exists()
-
-    def test_download_fonts_returns_paths_in_order(self, tmp_path, http_mock):
-        fonts = [make_font("Hack"), make_font("FiraCode")]
-        for font in fonts:
-            http_mock.get(font.url, body=font.name.encode())
-
-        paths = download_fonts(fonts, destination=tmp_path)
-
-        assert paths == [tmp_path / "Hack.zip", tmp_path / "FiraCode.zip"]

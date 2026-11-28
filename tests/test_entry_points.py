@@ -17,7 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @pytest.fixture
 def offline_cli(monkeypatch, sample_fonts):
-    monkeypatch.setattr(cli, "get_font_downloads", lambda: list(sample_fonts))
+    monkeypatch.setattr(cli, "get_font_downloads", lambda **kwargs: list(sample_fonts))
 
 
 def run_as_main(monkeypatch, argv: list[str], run) -> int:

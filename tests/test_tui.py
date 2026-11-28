@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from textual.widgets import Input, SelectionList, Static
 
-from nerd_fonts import tui
+from nerd_fonts import DownloadReport, DownloadResult, DownloadStatus, tui
 from nerd_fonts.tui import NerdFontsTui, format_font_label, run_tui
 
 SIZE = (140, 45)
@@ -16,19 +16,38 @@ SIZE = (140, 45)
 @pytest.fixture
 def tui_env(monkeypatch, sample_fonts):
     """Serve the sample fonts instead of the network and record downloads."""
-    state = {"fetches": 0, "downloads": [], "fetch_error": None, "download_error": None}
+    state = {
+        "fetches": 0,
+        "fetch_args": [],
+        "downloads": [],
+        "fetch_error": None,
+        "download_error": None,
+        "failing": set(),
+    }
 
-    def fake_get_font_downloads():
+    def fake_get_font_downloads(url, timeout):
         state["fetches"] += 1
+        state["fetch_args"].append((url, timeout))
         if state["fetch_error"] is not None:
             raise state["fetch_error"]
         return list(sample_fonts)
 
-    def fake_download_fonts(fonts, destination, overwrite=False):
+    def fake_download_fonts(fonts, destination, overwrite=False, timeout=None):
         if state["download_error"] is not None:
             raise state["download_error"]
         state["downloads"].append(([font.name for font in fonts], destination, overwrite))
-        return [Path(destination) / font.filename for font in fonts]
+        report = DownloadReport(destination=Path(destination))
+        for font in fonts:
+            failed = font.name in state["failing"]
+            report.results.append(
+                DownloadResult(
+                    font,
+                    Path(destination) / font.filename,
+                    DownloadStatus.FAILED if failed else DownloadStatus.DOWNLOADED,
+                    error="HTTP 503" if failed else None,
+                )
+            )
+        return report
 
     monkeypatch.setattr(tui, "get_font_downloads", fake_get_font_downloads)
     monkeypatch.setattr(tui, "download_fonts", fake_download_fonts)
@@ -202,6 +221,27 @@ async def test_download_button(tui_env):
         await settle(app, pilot)
 
         assert len(tui_env["downloads"]) == 1
+
+
+async def test_failed_downloads_are_listed(tui_env):
+    tui_env["failing"] = {"Hack"}
+    app = NerdFontsTui(include="fira,hack", destination="out")
+    async with app.run_test(size=SIZE) as pilot:
+        await settle(app, pilot)
+        await focus_fonts(app, pilot)
+
+        await pilot.press("d")
+        await settle(app, pilot)
+
+        assert text_of(app, "#status") == ("Downloaded or kept 2 files in out. 1 failed: Hack.zip")
+
+
+async def test_url_and_timeout_reach_the_fetch(tui_env):
+    app = NerdFontsTui(url="https://example.com/fonts", timeout=5.0)
+    async with app.run_test(size=SIZE) as pilot:
+        await settle(app, pilot)
+
+        assert tui_env["fetch_args"] == [("https://example.com/fonts", 5.0)]
 
 
 async def test_download_with_nothing_selected(tui_env):

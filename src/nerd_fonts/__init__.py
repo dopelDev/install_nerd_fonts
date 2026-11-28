@@ -6,12 +6,17 @@ The public API of :mod:`nerd_fonts.core` is re-exported here, so
 
 from __future__ import annotations
 
+from ._version import __version__
 from .core import (
     DEFAULT_DESTINATION,
     DEFAULT_TIMEOUT,
     NERD_FONTS_URL,
     PREVIEW_LIMIT,
+    DownloadReport,
+    DownloadResult,
+    DownloadStatus,
     FontDownload,
+    create_session,
     download_font,
     download_fonts,
     fetch_download_page,
@@ -27,16 +32,34 @@ from .core import (
     split_patterns,
     summarize_selection,
 )
-
-__version__ = "0.2.0"
+from .errors import (
+    DownloadError,
+    ExitCode,
+    FetchError,
+    InvalidArchiveError,
+    NerdFontsError,
+    PageFormatError,
+    UsageError,
+)
 
 __all__ = [
     "DEFAULT_DESTINATION",
     "DEFAULT_TIMEOUT",
     "NERD_FONTS_URL",
     "PREVIEW_LIMIT",
+    "DownloadError",
+    "DownloadReport",
+    "DownloadResult",
+    "DownloadStatus",
+    "ExitCode",
+    "FetchError",
     "FontDownload",
+    "InvalidArchiveError",
+    "NerdFontsError",
+    "PageFormatError",
+    "UsageError",
     "__version__",
+    "create_session",
     "download_font",
     "download_fonts",
     "fetch_download_page",

@@ -21,7 +21,7 @@ dependencies = [
 nerd-fonts = "nerd_fonts.cli:main"
 
 [tool.setuptools.dynamic]
-version = { attr = "nerd_fonts.__version__" }
+version = { attr = "nerd_fonts._version.__version__" }
 
 [tool.setuptools.packages.find]
 where = ["src"]

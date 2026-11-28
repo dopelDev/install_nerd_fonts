@@ -12,6 +12,8 @@ from textual.widgets.selection_list import Selection
 
 from .core import (
     DEFAULT_DESTINATION,
+    DEFAULT_TIMEOUT,
+    NERD_FONTS_URL,
     FontDownload,
     download_fonts,
     format_font_detail,
@@ -106,12 +108,16 @@ class NerdFontsTui(App[None]):
         include: str | None = None,
         exclude: str | None = None,
         overwrite: bool = False,
+        url: str = NERD_FONTS_URL,
+        timeout: float = DEFAULT_TIMEOUT,
     ) -> None:
         super().__init__()
         self.initial_destination = str(destination)
         self.initial_include = include or ""
         self.initial_exclude = exclude or ""
         self.overwrite = overwrite
+        self.url = url
+        self.timeout = timeout
         self.fonts: list[FontDownload] = []
         self.visible_fonts: list[FontDownload] = []
 
@@ -157,7 +163,7 @@ class NerdFontsTui(App[None]):
     @work(thread=True)
     def load_fonts(self) -> None:
         try:
-            fonts = get_font_downloads()
+            fonts = get_font_downloads(url=self.url, timeout=self.timeout)
         except Exception as exc:
             self.call_from_thread(self.show_status, f"Failed to load fonts: {exc}")
             return
@@ -319,19 +325,21 @@ class NerdFontsTui(App[None]):
         destination: Path,
     ) -> None:
         try:
-            paths = download_fonts(
+            report = download_fonts(
                 selected_fonts,
                 destination=destination,
                 overwrite=self.overwrite,
+                timeout=self.timeout,
             )
         except Exception as exc:
             self.call_from_thread(self.show_status, f"Download failed: {exc}")
             return
 
-        self.call_from_thread(
-            self.show_status,
-            f"Downloaded or kept {len(paths)} files in {destination}.",
-        )
+        message = f"Downloaded or kept {len(report.paths)} files in {destination}."
+        if report.failed:
+            failed = ", ".join(result.font.filename for result in report.failed)
+            message = f"{message} {len(report.failed)} failed: {failed}"
+        self.call_from_thread(self.show_status, message)
 
 
 def format_font_label(font: FontDownload) -> str:
@@ -343,10 +351,14 @@ def run_tui(
     include: str | None = None,
     exclude: str | None = None,
     overwrite: bool = False,
+    url: str = NERD_FONTS_URL,
+    timeout: float = DEFAULT_TIMEOUT,
 ) -> None:
     NerdFontsTui(
         destination=destination,
         include=include,
         exclude=exclude,
         overwrite=overwrite,
+        url=url,
+        timeout=timeout,
     ).run()

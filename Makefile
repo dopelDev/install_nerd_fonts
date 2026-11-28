@@ -8,19 +8,24 @@ DESTINATION ?= fonts
 INCLUDE ?=
 EXCLUDE ?=
 
-.PHONY: help venv install install-dev list show menu download download-all tui test coverage lint format ci clean clean-downloads
+# Installs run again only when a requirements file or pyproject.toml changes.
+INSTALL_STAMP := $(VENV)/.install.stamp
+DEV_STAMP := $(VENV)/.install-dev.stamp
+
+.PHONY: help venv install install-dev list show menu download download-all tui version test coverage lint format ci clean clean-downloads
 
 help:
 	@echo "Targets:"
 	@echo "  make venv             Create the virtual environment"
-	@echo "  make install          Install runtime dependencies"
+	@echo "  make install          Install runtime dependencies and the package"
 	@echo "  make install-dev      Install runtime and dev dependencies"
 	@echo "  make list             List available fonts"
 	@echo "  make show INCLUDE=Fira"
-	@echo "  make menu             Open the Fire CLI menu"
+	@echo "  make menu             Open the interactive CLI menu"
 	@echo "  make download INCLUDE=Fira [EXCLUDE=Propo] [DESTINATION=fonts]"
 	@echo "  make download-all [EXCLUDE=Propo] [DESTINATION=fonts]"
 	@echo "  make tui              Open the Textual menu"
+	@echo "  make version          Show the installed versions"
 	@echo "  make test             Run pytest"
 	@echo "  make coverage         Run pytest with coverage (fails under 80%)"
 	@echo "  make lint             Run ruff check and ruff format --check"
@@ -29,20 +34,24 @@ help:
 	@echo "  make clean            Remove Python, test and lint caches"
 	@echo "  make clean-downloads  Remove downloaded zip files"
 
-venv:
+$(PY):
 	$(PYTHON) -m venv $(VENV)
 	$(PIP) install --upgrade pip
 
-install: venv
+venv: $(PY)
+
+$(INSTALL_STAMP): $(PY) requirements.txt pyproject.toml
 	$(PIP) install -r requirements.txt
 	$(PIP) install --no-deps -e .
+	@touch $@
 
-install-dev: install
-	@if [ -f requirements-dev.txt ]; then \
-		$(PIP) install -r requirements-dev.txt; \
-	else \
-		$(PIP) install pytest; \
-	fi
+$(DEV_STAMP): $(INSTALL_STAMP) requirements-dev.txt
+	$(PIP) install -r requirements-dev.txt
+	@touch $@
+
+install: $(INSTALL_STAMP)
+
+install-dev: $(DEV_STAMP)
 
 list: install
 	$(PY) $(APP) list
@@ -70,6 +79,9 @@ download-all: install
 tui: install
 	$(PY) $(APP) tui --destination "$(DESTINATION)" --include "$(INCLUDE)" --exclude "$(EXCLUDE)"
 
+version: install
+	$(PY) $(APP) version
+
 test: install-dev
 	$(PY) -m pytest
 
@@ -87,10 +99,10 @@ format: install-dev
 ci: lint coverage
 
 clean:
-	find . -type d -name "__pycache__" -prune -exec rm -rf {} +
-	find . -type d -name ".pytest_cache" -prune -exec rm -rf {} +
-	find . -type d -name ".ruff_cache" -prune -exec rm -rf {} +
+	find . -path ./$(VENV) -prune -o -type d -name "__pycache__" -prune -exec rm -rf {} +
+	find . -path ./$(VENV) -prune -o -type d -name ".pytest_cache" -prune -exec rm -rf {} +
+	find . -path ./$(VENV) -prune -o -type d -name ".ruff_cache" -prune -exec rm -rf {} +
 	rm -rf htmlcov .coverage .coverage.*
 
 clean-downloads:
-	find . -maxdepth 2 -type f -name "*.zip" -delete
+	find . -maxdepth 2 -path ./$(VENV) -prune -o -type f \( -name "*.zip" -o -name "*.zip.part" \) -print -delete
