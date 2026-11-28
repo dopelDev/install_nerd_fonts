@@ -26,7 +26,7 @@ from .errors import DownloadError, FetchError, InvalidArchiveError, PageFormatEr
 
 NERD_FONTS_URL = "https://www.nerdfonts.com/font-downloads"
 DEFAULT_TIMEOUT = 30
-DEFAULT_DESTINATION = "."
+DEFAULT_DESTINATION = "fonts"
 PREVIEW_LIMIT = 12
 DEFAULT_RETRIES = 3
 DEFAULT_BACKOFF = 1.0

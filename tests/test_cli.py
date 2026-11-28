@@ -150,7 +150,7 @@ class TestDownload:
     def test_confirmation_accepted(self, env, monkeypatch, reply):
         answer(monkeypatch, reply)
         assert run("download", "hack", "--overwrite") == 0
-        assert env.downloads == [(["Hack"], Path("."), True)]
+        assert env.downloads == [(["Hack"], Path("fonts"), True)]
 
     def test_confirmation_refused(self, env, monkeypatch, capsys):
         answer(monkeypatch, "n")
@@ -224,7 +224,7 @@ class TestDownload:
     def test_rich_confirmation(self, env, rich_output, monkeypatch):
         answer(monkeypatch, "y")
         assert run("download", "hack") == 0
-        assert env.downloads == [(["Hack"], Path("."), False)]
+        assert env.downloads == [(["Hack"], Path("fonts"), False)]
 
 
 class TestDownloadAll:

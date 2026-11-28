@@ -234,7 +234,8 @@ class TestFormatting:
     def test_summarize_selection_defaults(self):
         summary = summarize_selection(total_count=7, visible_count=2, selected_count=1)
         assert summary == (
-            "Total: 7 | Visible: 2 | Selected: 1 | Include: all | Exclude: none | Destination: ."
+            "Total: 7 | Visible: 2 | Selected: 1 | Include: all | Exclude: none | "
+            "Destination: fonts"
         )
 
     def test_summarize_selection_with_filters(self):

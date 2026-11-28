@@ -42,7 +42,7 @@ $ nerd-fonts download sharetech --destination=fonts
 
 ![nerd-fonts download: preview, confirmation, progress bar and summary](docs/images/download.png)
 
-Prefer to tick fonts in a list? Run `nerd-fonts tui --destination=fonts`.
+Prefer to tick fonts in a list? Run `nerd-fonts tui`.
 
 Then [install the downloaded fonts](#install-the-downloaded-fonts).
 
@@ -68,7 +68,8 @@ font except the ones you `--exclude`. Both show the preview first:
 
 - answer `y` to download, anything else to cancel; `--yes` skips the question;
 - `--dry-run` shows the preview and stops;
-- `--destination=DIR` chooses the folder (created when missing, `~` expanded).
+- `--destination=DIR` chooses the folder (default `fonts`, created when missing, `~`
+  expanded).
 
 Run the same command again and the archives that are already there are kept, so a second run
 only retries what failed or is missing. `--overwrite` downloads everything again.
@@ -187,7 +188,7 @@ repository root `python3 install_nerd_fonts.py <command>` keeps working.
 | `--limit=N` | list, show | Show at most N fonts |
 | `--names-only` | list | Only the names, one per line |
 | `--format=table\|plain\|json` | list, show | Output format (default `table`) |
-| `--destination=DIR` | download, download-all, menu, tui | Where the `.zip` files go (default `.`, created when missing, `~` expanded) |
+| `--destination=DIR` | download, download-all, menu, tui | Where the `.zip` files go (default `fonts`, created when missing, `~` expanded) |
 | `--overwrite` | download, download-all, menu, tui | Download again the archives that already exist |
 | `--yes` | download, download-all | Do not ask for confirmation |
 | `--dry-run` | download, download-all | Show the preview and stop |
